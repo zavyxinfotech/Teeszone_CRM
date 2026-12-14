@@ -351,76 +351,74 @@ export function LeadsPage() {
         </Card>
       ) : viewMode === 'list' ? (
         <>
-          {/* Mobile Card View (< md) */}
-          <div className="space-y-3 md:hidden">
+          {/* Mobile Clean List View (< md) — no nested boxed cards */}
+          <div className="divide-y divide-slate-200 rounded-lg bg-white md:hidden">
             {leads.map((lead) => (
-              <Card key={lead.id} className="overflow-hidden">
-                <CardContent className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <Link
-                        to={`/leads/${lead.id}`}
-                        className="font-semibold text-slate-900 hover:underline block truncate"
-                      >
-                        {lead.company_name}
-                      </Link>
-                      <p className="text-xs text-slate-500 truncate">
-                        {lead.contact_person} • {lead.city}
-                      </p>
-                    </div>
-                    <LeadStatusBadge status={lead.status} />
+              <div key={lead.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <Link
+                      to={`/leads/${lead.id}`}
+                      className="font-semibold text-slate-900 hover:underline block break-words"
+                    >
+                      {lead.company_name}
+                    </Link>
+                    <p className="text-xs text-slate-500 break-words">
+                      {lead.contact_person} • {lead.city}
+                    </p>
                   </div>
+                  <LeadStatusBadge status={lead.status} />
+                </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
-                    <div>
-                      <span className="text-slate-400">Qty:</span>{' '}
-                      <span className="font-medium text-slate-900">
-                        {lead.expected_quantity.toLocaleString('en-IN')} pcs
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400">Owner:</span>{' '}
-                      <span className="font-medium text-slate-900">
-                        {lead.owner?.full_name || '—'}
-                      </span>
-                    </div>
+                <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
+                  <div>
+                    <span className="text-slate-400">Qty:</span>{' '}
+                    <span className="font-medium text-slate-900">
+                      {lead.expected_quantity.toLocaleString('en-IN')} pcs
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Owner:</span>{' '}
+                    <span className="font-medium text-slate-900">
+                      {lead.owner?.full_name || '—'}
+                    </span>
+                  </div>
+                  <div className="col-span-2 break-words">
+                    <span className="text-slate-400">Products:</span>{' '}
+                    <span>{lead.product_interest.join(', ')}</span>
+                  </div>
+                  {lead.next_follow_up_at && (
                     <div className="col-span-2">
-                      <span className="text-slate-400">Products:</span>{' '}
-                      <span>{lead.product_interest.join(', ')}</span>
+                      <span className="text-slate-400">Next Follow-up:</span>{' '}
+                      <span className="font-medium text-slate-900">
+                        {formatDateTimeIST(lead.next_follow_up_at)}
+                      </span>
                     </div>
-                    {lead.next_follow_up_at && (
-                      <div className="col-span-2">
-                        <span className="text-slate-400">Next Follow-up:</span>{' '}
-                        <span className="font-medium text-slate-900">
-                          {formatDateTimeIST(lead.next_follow_up_at)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                  )}
+                </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t">
-                    <a
-                      href={buildTelLink(lead.mobile_e164)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 min-h-[44px]"
-                    >
-                      <Phone className="h-3.5 w-3.5" />
-                      Call
-                    </a>
-                    <a
-                      href={buildWhatsAppLink(lead.whatsapp_e164 || lead.mobile_e164)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100 min-h-[44px]"
-                    >
-                      <MessageSquare className="h-3.5 w-3.5" />
-                      WhatsApp
-                    </a>
-                    <Button asChild size="sm" variant="default" className="flex-1">
-                      <Link to={`/leads/${lead.id}`}>Open</Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                <div className="flex items-center gap-2 pt-1">
+                  <a
+                    href={buildTelLink(lead.mobile_e164)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 min-h-[44px]"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    Call
+                  </a>
+                  <a
+                    href={buildWhatsAppLink(lead.whatsapp_e164 || lead.mobile_e164)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100 min-h-[44px]"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    WhatsApp
+                  </a>
+                  <Button asChild size="sm" variant="default" className="flex-1">
+                    <Link to={`/leads/${lead.id}`}>Open</Link>
+                  </Button>
+                </div>
+              </div>
             ))}
           </div>
 

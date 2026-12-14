@@ -74,7 +74,7 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border bg-white p-0.5">
+          <div className="inline-flex flex-wrap rounded-md border bg-white p-0.5">
             {(['today', 'week', 'month', 'custom'] as RangePreset[]).map((p) => (
               <button
                 key={p}
@@ -90,7 +90,7 @@ export function DashboardPage() {
           </div>
 
           {preset === 'custom' && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Input
                 type="date"
                 value={customStart}

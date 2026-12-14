@@ -36,6 +36,28 @@ describe('Lead Form Zod Schema', () => {
     }
   });
 
+  it('accepts already-parsed numeric expected_quantity and empty expected_order_value', () => {
+    const res = leadFormSchema.safeParse({
+      contact_person: 'Ramesh Kumar',
+      company_name: 'Apex Textiles Pvt Ltd',
+      mobile_raw: '9876543210',
+      city: 'Erode',
+      source: 'Website',
+      product_interest: ['Corporate Polo T-Shirts'],
+      expected_quantity: 250 as unknown as string,
+      expected_order_value: '',
+      assigned_to: VALID_UUID,
+      status: 'New',
+      next_follow_up_at: FUTURE_ISO,
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.expected_quantity).toBe(250);
+      expect(res.data.expected_order_value).toBe('');
+    }
+  });
+
   it('rejects whitespace-only contact person and decimal quantity', () => {
     const res = leadFormSchema.safeParse({
       contact_person: '   ',

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
+import { BackButton } from '@/components/layout/BackButton';
 import { TeesZoneLogo } from '@/components/layout/TeesZoneLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -93,6 +94,11 @@ export function ChangePasswordPage() {
 
         <Card className="border-slate-200 shadow-sm">
           <CardHeader>
+            {!mustChangePassword && (
+              <div className="mb-1">
+                <BackButton fallbackTo="/profile" label="Back" />
+              </div>
+            )}
             <CardTitle>
               {mustChangePassword ? 'Password Change Required' : 'Change Password'}
             </CardTitle>

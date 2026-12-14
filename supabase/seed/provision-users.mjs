@@ -1,32 +1,72 @@
 /**
  * Secure, Idempotent Initial User Provisioning Script for TeesZone CRM
- * Run strictly in a trusted server/admin environment:
- *   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... \
- *   SEED_INITIAL_PASSWORD=... \
- *   node supabase/seed/provision-users.mjs
  *
- * Note on shared business email:
- * Both ARCHANA and VijayaDarshini N share business email `teeszoneoffice@gmail.com`.
- * Supabase Auth requires unique user identities for email-based login, so each
- * executive receives a private unique auth_email while their shared business contact
- * email is stored in `profiles.contact_email` and displayed in the UI.
+ * Loads server-only credentials from process.env or local gitignored `.env.server.local`
+ * (and reads `VITE_SUPABASE_URL` fallback from `.env.local` if `SUPABASE_URL` is not set).
+ * NEVER commit `.env.server.local` or `.env.local` to Git.
+ *
+ * Usage:
+ *   node supabase/seed/provision-users.mjs
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-const {
-  SUPABASE_URL,
-  SUPABASE_SERVICE_ROLE_KEY,
-  SEED_INITIAL_PASSWORD,
-} = process.env;
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eqIdx = line.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = line.slice(0, eqIdx).trim();
+    let val = line.slice(eqIdx + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (!process.env[key]) {
+      process.env[key] = val;
+    }
+  }
+}
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-  console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
+const rootDir = process.cwd();
+loadEnvFile(path.join(rootDir, '.env.server.local'));
+loadEnvFile(path.join(rootDir, '.env.local'));
+
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const SEED_INITIAL_PASSWORD = (process.env.SEED_INITIAL_PASSWORD || '').trim();
+
+if (!SUPABASE_URL || !SUPABASE_URL.startsWith('https://')) {
+  console.error('Missing or invalid SUPABASE_URL (or VITE_SUPABASE_URL in .env.local).');
   process.exit(1);
 }
 
-if (!SEED_INITIAL_PASSWORD) {
-  console.error('Missing SEED_INITIAL_PASSWORD');
+if (!SUPABASE_SERVICE_ROLE_KEY) {
+  console.error(
+    'Missing SUPABASE_SERVICE_ROLE_KEY. Set it in process.env or .env.server.local (gitignored).'
+  );
+  process.exit(1);
+}
+
+if (
+  !SUPABASE_SERVICE_ROLE_KEY.startsWith('sb_secret_') &&
+  !SUPABASE_SERVICE_ROLE_KEY.startsWith('eyJ')
+) {
+  console.error(
+    'SUPABASE_SERVICE_ROLE_KEY format is invalid. Expected a Supabase secret key (sb_secret_...) or service_role JWT.'
+  );
+  process.exit(1);
+}
+
+if (!SEED_INITIAL_PASSWORD || SEED_INITIAL_PASSWORD.length < 8) {
+  console.error('Missing or weak SEED_INITIAL_PASSWORD (minimum 8 characters required).');
   process.exit(1);
 }
 
@@ -63,7 +103,14 @@ const INITIAL_USERS = [
 
 async function findAuthUserByEmail(email) {
   const { data, error } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 200 });
-  if (error) throw error;
+  if (error) {
+    if (error.status === 401) {
+      throw new Error(
+        'Supabase Auth Admin API returned 401 Unauthorized. Verify SUPABASE_SERVICE_ROLE_KEY matches this project.'
+      );
+    }
+    throw error;
+  }
   return data.users.find((u) => (u.email || '').toLowerCase() === email.toLowerCase()) || null;
 }
 
@@ -72,6 +119,7 @@ async function provision() {
     console.log(`Provisioning ${u.full_name} (${u.role}, ${u.auth_email})...`);
 
     let authUser = await findAuthUserByEmail(u.auth_email);
+    let isNewlyCreated = false;
 
     if (!authUser) {
       const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
@@ -95,16 +143,25 @@ async function provision() {
         continue;
       }
       authUser = created.user;
+      isNewlyCreated = true;
       console.log(`  -> Created auth user (id: ${authUser.id}).`);
     } else {
-      // Reconcile metadata without resetting password if user already exists
       await adminClient.auth.admin.updateUserById(authUser.id, {
         app_metadata: { ...authUser.app_metadata, role: u.role },
       });
       console.log(`  -> Auth user already exists (id: ${authUser.id}), reconciling profile.`);
     }
 
-    // Use upsert so 004_signup_profile_trigger.sql never causes a duplicate PK error
+    const { data: existingProfile } = await adminClient
+      .from('profiles')
+      .select('id, must_change_password')
+      .eq('id', authUser.id)
+      .maybeSingle();
+
+    const shouldForceChange = isNewlyCreated
+      ? true
+      : Boolean(existingProfile?.must_change_password || authUser.user_metadata?.must_change_password);
+
     const { error: upsertErr } = await adminClient.from('profiles').upsert(
       {
         id: authUser.id,
@@ -115,16 +172,23 @@ async function provision() {
         phone_e164: u.phone_e164,
         role: u.role,
         is_active: true,
+        must_change_password: shouldForceChange,
       },
       { onConflict: 'id' }
     );
 
     if (upsertErr) {
-      console.warn(`  -> Profile upsert note for ${u.full_name}:`, upsertErr.message);
+      console.error(`  -> Failed to reconcile profile for ${u.full_name}:`, upsertErr.message);
+      process.exitCode = 1;
     } else {
-      console.log(`  -> Profile reconciled successfully.`);
+      console.log(
+        `  -> Profile reconciled (role=${u.role}, must_change_password=${shouldForceChange}).`
+      );
     }
   }
 }
 
-provision();
+provision().catch((err) => {
+  console.error('Provisioning error:', err instanceof Error ? err.message : err);
+  process.exit(1);
+});

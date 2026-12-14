@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { KeyRound, Mail, Phone, Shield, User } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { BackButton } from '@/components/layout/BackButton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +12,8 @@ export function ProfilePage() {
   return (
     <div className="max-w-2xl space-y-5">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold text-slate-900">My Profile & Security</h1>
+        <BackButton fallbackTo="/dashboard" label="Back" />
+        <h1 className="text-xl md:text-2xl font-bold text-slate-900 mt-1">My Profile & Security</h1>
         <p className="text-sm text-slate-500">
           View your TeesZone CRM account details and manage your password.
         </p>

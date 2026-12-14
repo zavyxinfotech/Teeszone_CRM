@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import * as XLSX from 'xlsx';
 import { Download, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { BackButton } from '@/components/layout/BackButton';
 import { reportsService } from '@/services/reports.service';
 import { formatDateTimeIST, formatINR, getISTDateRange } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -97,7 +98,8 @@ export function ReportsPage() {
     <div className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900">
+          <BackButton fallbackTo="/dashboard" label="Back" />
+          <h1 className="text-xl md:text-2xl font-bold text-slate-900 mt-1">
             {isAdmin ? 'Sales & Pipeline Reports' : 'My Performance Reports'}
           </h1>
           <p className="text-sm text-slate-500">

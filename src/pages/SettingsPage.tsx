@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { BackButton } from '@/components/layout/BackButton';
 import { usersService } from '@/services/users.service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -79,7 +80,8 @@ export function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold text-slate-900">CRM Settings</h1>
+        <BackButton fallbackTo="/dashboard" label="Back" />
+        <h1 className="text-xl md:text-2xl font-bold text-slate-900 mt-1">CRM Settings</h1>
         <p className="text-sm text-slate-500">
           Configure company defaults, lead sources, product categories, and duplicate rules.
         </p>

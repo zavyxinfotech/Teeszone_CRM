@@ -34,6 +34,7 @@ import {
 import { isClosedStatus } from '@/lib/validation';
 import type { ActivityType } from '@/types/database.types';
 import { LeadStatusBadge } from '@/components/leads/LeadStatusBadge';
+import { BackButton } from '@/components/layout/BackButton';
 import { LeadForm } from '@/components/leads/LeadForm';
 import { StatusTransitionModal } from '@/components/leads/StatusTransitionModal';
 import { CompleteFollowupModal } from '@/components/followups/CompleteFollowupModal';
@@ -202,6 +203,7 @@ export function LeadDetailsPage() {
       {/* Header & Quick Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
+          <BackButton fallbackTo="/leads" label="Back to Leads" />
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl md:text-2xl font-bold text-slate-900">{lead.company_name}</h1>
             <LeadStatusBadge status={lead.status} />

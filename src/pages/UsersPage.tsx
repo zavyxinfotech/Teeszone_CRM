@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserPlus, UserX, UserCheck, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { BackButton } from '@/components/layout/BackButton';
 import { usersService } from '@/services/users.service';
 import { createUserSchema, type CreateUserValues } from '@/schemas/user.schema';
 import { normalizePhoneToE164 } from '@/lib/validation';
@@ -123,7 +124,8 @@ export function UsersPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900">Team Management</h1>
+          <BackButton fallbackTo="/dashboard" label="Back" />
+          <h1 className="text-xl md:text-2xl font-bold text-slate-900 mt-1">Team Management</h1>
           <p className="text-sm text-slate-500">
             Admin-only user provisioning and lead reassignment controls.
           </p>

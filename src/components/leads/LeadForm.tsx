@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -32,6 +32,7 @@ interface LeadFormProps {
 
 export function LeadForm({ existingLead, onSuccess, onCancel }: LeadFormProps) {
   const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const isAdmin = profile?.role === 'admin';
   const isEdit = Boolean(existingLead);
 
@@ -39,7 +40,12 @@ export function LeadForm({ existingLead, onSuccess, onCancel }: LeadFormProps) {
   const [duplicateInfo, setDuplicateInfo] = useState<DuplicateCheckResult | null>(null);
   const [overrideDuplicate, setOverrideDuplicate] = useState(false);
 
-  const { data: activeOwners = [] } = useQuery({
+  const {
+    data: activeOwners = [],
+    isLoading: ownersLoading,
+    isError: ownersError,
+    refetch: refetchOwners,
+  } = useQuery({
     queryKey: ['active-owners'],
     queryFn: () => usersService.listActiveOwners(),
   });
@@ -132,8 +138,13 @@ export function LeadForm({ existingLead, onSuccess, onCancel }: LeadFormProps) {
   };
 
   const onSubmit = async (rawValues: LeadFormValues) => {
-    const parsed: LeadFormParsed = leadFormSchema.parse(rawValues);
     setServerError(null);
+    const parsedResult = leadFormSchema.safeParse(rawValues);
+    if (!parsedResult.success) {
+      setServerError(parsedResult.error.issues[0]?.message || 'Please check the highlighted fields.');
+      return;
+    }
+    const parsed: LeadFormParsed = parsedResult.data;
 
     const mobileNorm = normalizePhoneToE164(parsed.mobile_raw);
     if (!mobileNorm.valid || !mobileNorm.e164) {
@@ -199,6 +210,12 @@ export function LeadForm({ existingLead, onSuccess, onCancel }: LeadFormProps) {
             ? Number(parsed.expected_order_value)
             : null,
         });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['leads'] }),
+          queryClient.invalidateQueries({ queryKey: ['lead', updated.id] }),
+          queryClient.invalidateQueries({ queryKey: ['followups'] }),
+          queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        ]);
         onSuccess(updated.id);
       } else {
         const created = await leadsService.createLead({
@@ -230,6 +247,11 @@ export function LeadForm({ existingLead, onSuccess, onCancel }: LeadFormProps) {
               ? parsed.duplicate_override_reason?.trim() || null
               : null,
         });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['leads'] }),
+          queryClient.invalidateQueries({ queryKey: ['followups'] }),
+          queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        ]);
         onSuccess(created.id);
       }
     } catch (err) {
@@ -475,17 +497,29 @@ export function LeadForm({ existingLead, onSuccess, onCancel }: LeadFormProps) {
           </Label>
           <NativeSelect
             id="assigned_to"
-            disabled={!isAdmin || isEdit}
+            disabled={!isAdmin || isEdit || ownersLoading}
             {...form.register('assigned_to')}
           >
+            {ownersLoading && <option value="">Loading team members...</option>}
+            {!ownersLoading && activeOwners.length === 0 && (
+              <option value="">No active team members found</option>
+            )}
             {activeOwners.map((owner) => (
               <option key={owner.id} value={owner.id}>
-                {owner.full_name} ({owner.role === 'admin' ? 'Admin' : 'Sales Exec'})
+                {owner.full_name} ({owner.role === 'admin' ? 'Admin' : 'Sales Executive'})
               </option>
             ))}
           </NativeSelect>
+          {ownersError && (
+            <p className="text-xs text-rose-600 flex items-center gap-2">
+              Failed to load team members.
+              <button type="button" onClick={() => refetchOwners()} className="underline">
+                Retry
+              </button>
+            </p>
+          )}
           {!isAdmin && (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Leads you create are automatically assigned to you.
             </p>
           )}

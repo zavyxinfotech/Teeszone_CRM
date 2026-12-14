@@ -229,7 +229,7 @@ export function LoginPage() {
                       id="login-identifier"
                       type="text"
                       autoComplete="username"
-                      placeholder="name@teeszone.in or +91 75500 67707"
+                      placeholder="example@gmail.com or +91 9876543210"
                       className="pl-9"
                       {...loginForm.register('identifier')}
                     />
@@ -313,7 +313,7 @@ export function LoginPage() {
                     <Input
                       id="signup-identifier"
                       type="text"
-                      placeholder="name@teeszone.in or +91 98765 43210"
+                      placeholder="example@gmail.com or +91 9876543210"
                       className="pl-9"
                       {...signupForm.register('identifier')}
                     />
@@ -383,7 +383,7 @@ export function LoginPage() {
                   <Input
                     id="forgot-email"
                     type="email"
-                    placeholder="name@teeszone.in"
+                    placeholder="example@gmail.com"
                     {...forgotForm.register('email')}
                   />
                   {forgotForm.formState.errors.email && (

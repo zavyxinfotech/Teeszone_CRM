@@ -75,12 +75,18 @@ export const leadFormSchema = z
     product_interest: z.array(z.string()).min(1, 'Select at least one product category'),
     custom_product_interest: z.string().optional().default(''),
     expected_quantity: z
-      .string()
-      .trim()
-      .min(1, 'Expected quantity is required')
-      .refine((v) => /^\d+$/.test(v), 'Expected quantity must be a whole positive integer (no decimals or letters)')
+      .union([z.string(), z.number()])
+      .transform((v) => (typeof v === 'number' ? String(v) : v.trim()))
+      .refine((v) => v.length > 0, 'Expected quantity is required')
+      .refine(
+        (v) => /^\d+$/.test(v),
+        'Expected quantity must be a whole positive integer (no decimals or letters)'
+      )
       .transform((v) => Number(v))
-      .refine((v) => Number.isInteger(v) && v >= 1 && v <= 1_000_000, 'Quantity must be between 1 and 1,000,000'),
+      .refine(
+        (v) => Number.isInteger(v) && v >= 1 && v <= 1_000_000,
+        'Quantity must be between 1 and 1,000,000'
+      ),
     assigned_to: z.string().uuid('Select a valid salesperson'),
     status: z.enum(ALL_STATUSES as [string, ...string[]]).default('New'),
     next_follow_up_at: z.string().optional().default(''),
@@ -92,14 +98,19 @@ export const leadFormSchema = z
       .refine((v) => !CONTROL_CHAR_MULTILINE_REGEX.test(v), 'Remarks contain invalid control characters'),
     quotation_reference: z.string().trim().max(100, 'Max 100 characters').optional().default(''),
     expected_order_value: z
-      .string()
-      .trim()
+      .union([z.string(), z.number(), z.null(), z.undefined()])
       .optional()
-      .default('')
+      .transform((v) => {
+        if (v === null || v === undefined) return '';
+        return typeof v === 'number' ? String(v) : v.trim();
+      })
       .superRefine((val, ctx) => {
         if (!val) return;
         if (!/^\d+(\.\d{1,2})?$/.test(val) || Number(val) < 0) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid INR amount (e.g. 45000)' });
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Enter a valid INR amount (e.g. 45000)',
+          });
         }
       }),
     duplicate_override_reason: z.string().trim().optional().default(''),
