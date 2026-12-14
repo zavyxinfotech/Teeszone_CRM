@@ -1,42 +1,51 @@
-import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 interface TeesZoneLogoProps {
   className?: string;
   compact?: boolean;
+  variant?: 'horizontal' | 'stacked';
   size?: 'sm' | 'md' | 'lg';
 }
 
 export function TeesZoneLogo({
   className,
   compact = false,
+  variant = 'horizontal',
   size = 'md',
 }: TeesZoneLogoProps) {
-  const [imgError, setImgError] = useState(false);
-
-  const heightClass =
-    size === 'lg' ? 'h-12' : size === 'sm' ? 'h-7' : compact ? 'h-8' : 'h-9';
-
-  return (
-    <div className={cn('flex items-center gap-2.5 select-none', className)}>
-      {!imgError ? (
+  if (compact) {
+    return (
+      <div className={cn('flex items-center justify-center select-none', className)}>
         <img
-          src="/assets/teeszone-logo.png"
-          alt="TeesZone Clothing Private Limited"
-          onError={() => setImgError(true)}
-          className={cn(heightClass, 'w-auto max-w-[180px] object-contain shrink-0')}
+          src="/assets/teeszone-icon.png"
+          alt="TeesZone"
+          className="h-8 w-8 object-contain shrink-0"
         />
-      ) : (
-        <div
-          className={cn(
-            heightClass,
-            'px-2.5 rounded border border-dashed border-primary/40 bg-accent/60 flex items-center justify-center text-[11px] font-medium text-primary shrink-0'
-          )}
-          title="Place official logo at public/assets/teeszone-logo.png"
-        >
-          teeszone-logo.png
-        </div>
-      )}
+      </div>
+    );
+  }
+
+  if (variant === 'stacked') {
+    const heightClass = size === 'lg' ? 'h-24' : size === 'sm' ? 'h-14' : 'h-20';
+    return (
+      <div className={cn('flex items-center justify-center select-none', className)}>
+        <img
+          src="/assets/teeszone-logo-stacked.png"
+          alt="TeesZone — Elevate your Style with Custom Tees"
+          className={cn(heightClass, 'w-auto object-contain shrink-0')}
+        />
+      </div>
+    );
+  }
+
+  const heightClass = size === 'lg' ? 'h-10' : size === 'sm' ? 'h-7' : 'h-8';
+  return (
+    <div className={cn('flex items-center select-none', className)}>
+      <img
+        src="/assets/teeszone-logo-horizontal.png"
+        alt="TeesZone — Elevate your Style with Custom Tees"
+        className={cn(heightClass, 'w-auto max-w-[180px] object-contain shrink-0')}
+      />
     </div>
   );
 }

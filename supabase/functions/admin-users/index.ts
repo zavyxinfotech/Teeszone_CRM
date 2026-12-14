@@ -80,7 +80,8 @@ Deno.serve(async (req) => {
         password,
         email_confirm: true,
         phone_confirm: Boolean(phone_e164),
-        user_metadata: { full_name: full_name.trim(), role: safeRole },
+        user_metadata: { full_name: full_name.trim(), must_change_password: true },
+        app_metadata: { role: safeRole },
       });
 
       if (createErr || !createdAuth.user) {
@@ -92,16 +93,19 @@ Deno.serve(async (req) => {
 
       const { data: profile, error: insertErr } = await adminClient
         .from('profiles')
-        .insert({
-          id: createdAuth.user.id,
-          full_name: full_name.trim(),
-          designation: designation?.trim() || null,
-          contact_email: contact_email.trim().toLowerCase(),
-          auth_email: auth_email.trim().toLowerCase(),
-          phone_e164: phone_e164 || null,
-          role: safeRole,
-          is_active: true,
-        })
+        .upsert(
+          {
+            id: createdAuth.user.id,
+            full_name: full_name.trim(),
+            designation: designation?.trim() || null,
+            contact_email: contact_email.trim().toLowerCase(),
+            auth_email: auth_email.trim().toLowerCase(),
+            phone_e164: phone_e164 || null,
+            role: safeRole,
+            is_active: true,
+          },
+          { onConflict: 'id' }
+        )
         .select()
         .single();
 

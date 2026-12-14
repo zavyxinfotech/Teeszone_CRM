@@ -66,6 +66,24 @@ export function LoginPage() {
     clearDisabledError();
   };
 
+  const formatAuthError = (err: unknown): string => {
+    const raw = err instanceof Error ? err.message : String(err);
+    const lower = raw.toLowerCase();
+    if (lower.includes('failed to fetch') || lower.includes('network')) {
+      return 'Network error: unable to reach Supabase authentication server. Check your internet connection.';
+    }
+    if (lower.includes('email not confirmed')) {
+      return 'Your email address is not confirmed yet. Please check your inbox or contact the administrator.';
+    }
+    if (lower.includes('banned') || lower.includes('disabled')) {
+      return 'Your account has been disabled. Contact the administrator.';
+    }
+    if (lower.includes('invalid login credentials')) {
+      return 'Invalid login identity or password. Note: Sales executives must use their assigned login email, not the shared office contact email.';
+    }
+    return raw || 'Authentication failed. Please try again.';
+  };
+
   const handleLoginSubmit = async (values: PasswordLoginInput) => {
     setSubmitting(true);
     setAuthError(null);
@@ -74,7 +92,7 @@ export function LoginPage() {
     try {
       await authService.signInWithPassword(values.identifier, values.password);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Invalid credentials');
+      setAuthError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -124,7 +142,7 @@ export function LoginPage() {
     <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-8 sm:px-6">
       <div className="mx-auto w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <TeesZoneLogo className="justify-center" size="lg" />
+          <TeesZoneLogo className="justify-center" variant="stacked" size="lg" />
           <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
             TeesZone Clothing Private Limited
           </p>

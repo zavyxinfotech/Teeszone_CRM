@@ -8,6 +8,7 @@ import {
   BarChart3,
   UserCog,
   Settings,
+  KeyRound,
   LogOut,
   Menu,
   X,
@@ -38,6 +39,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Reports', to: '/reports', icon: BarChart3 },
   { label: 'Team Management', to: '/users', icon: UserCog, adminOnly: true },
   { label: 'Settings', to: '/settings', icon: Settings, adminOnly: true },
+  { label: 'Profile & Password', to: '/profile', icon: KeyRound },
 ];
 
 export function AppLayout() {

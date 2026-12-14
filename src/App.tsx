@@ -6,6 +6,8 @@ import { RoleGuard } from '@/routes/RoleGuard';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { LoginPage } from '@/pages/LoginPage';
 import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
+import { ChangePasswordPage } from '@/pages/ChangePasswordPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { LeadsPage } from '@/pages/LeadsPage';
 import { LeadCreatePage } from '@/pages/LeadCreatePage';
@@ -35,6 +37,7 @@ export function App() {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             <Route element={<ProtectedRoute />}>
+              <Route path="/change-password" element={<ChangePasswordPage />} />
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/leads" element={<LeadsPage />} />
@@ -42,6 +45,7 @@ export function App() {
                 <Route path="/leads/:id" element={<LeadDetailsPage />} />
                 <Route path="/followups" element={<FollowupsPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
 
                 <Route element={<RoleGuard allowedRoles={['admin']} />}>
                   <Route path="/users" element={<UsersPage />} />

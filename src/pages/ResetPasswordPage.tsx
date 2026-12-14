@@ -36,7 +36,7 @@ export function ResetPasswordPage() {
     <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-8">
       <div className="mx-auto w-full max-w-md space-y-6">
         <div className="flex justify-center">
-          <TeesZoneLogo />
+          <TeesZoneLogo variant="stacked" size="lg" />
         </div>
         <Card>
           <CardHeader>

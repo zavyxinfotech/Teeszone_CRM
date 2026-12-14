@@ -9,6 +9,7 @@ interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
+  mustChangePassword: boolean;
   disabledError: string | null;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -29,7 +30,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const prof = await authService.fetchMyProfile(userId);
       if (!prof) {
         setProfile(null);
-        setDisabledError('Your user profile is not provisioned. Contact the Managing Director.');
+        setDisabledError(
+          'Your CRM profile is not provisioned or your account is inactive. Contact the administrator.'
+        );
         await supabase.auth.signOut();
         return;
       }
@@ -42,8 +45,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setDisabledError(null);
       setProfile(prof);
     } catch (err) {
-      console.error('Failed to load user profile:', err);
+      const msg = err instanceof Error ? err.message : 'Unable to load user profile';
+      console.error('Failed to load user profile:', msg);
       setProfile(null);
+      setDisabledError(
+        msg.toLowerCase().includes('permission denied')
+          ? 'Database permissions for CRM profiles are not yet configured. Contact the administrator.'
+          : `Unable to load your CRM profile: ${msg}`
+      );
+      await supabase.auth.signOut();
     }
   }, []);
 
@@ -82,10 +92,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadProfile]);
 
   const refreshProfile = useCallback(async () => {
-    if (user) {
-      await loadProfile(user.id);
+    const {
+      data: { user: latestUser },
+    } = await supabase.auth.getUser();
+    if (latestUser) {
+      setUser(latestUser);
+      await loadProfile(latestUser.id);
     }
-  }, [user, loadProfile]);
+  }, [loadProfile]);
 
   const signOut = useCallback(async () => {
     await authService.signOut();
@@ -96,6 +110,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const clearDisabledError = useCallback(() => setDisabledError(null), []);
 
+  const mustChangePassword = Boolean(
+    profile?.must_change_password || user?.user_metadata?.must_change_password === true
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -103,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         profile,
         loading,
+        mustChangePassword,
         disabledError,
         refreshProfile,
         signOut,

@@ -53,6 +53,7 @@ export interface Database {
           phone_e164: string | null;
           role: UserRole;
           is_active: boolean;
+          must_change_password?: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -65,6 +66,7 @@ export interface Database {
           phone_e164?: string | null;
           role?: UserRole;
           is_active?: boolean;
+          must_change_password?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -77,6 +79,7 @@ export interface Database {
           phone_e164?: string | null;
           role?: UserRole;
           is_active?: boolean;
+          must_change_password?: boolean;
           updated_at?: string;
         };
         Relationships: [];
@@ -284,6 +287,10 @@ export interface Database {
       check_duplicate_active_lead: {
         Args: { p_mobile_e164: string };
         Returns: Json;
+      };
+      clear_my_must_change_password: {
+        Args: Record<string, never>;
+        Returns: undefined;
       };
       complete_followup_and_schedule: {
         Args: {
