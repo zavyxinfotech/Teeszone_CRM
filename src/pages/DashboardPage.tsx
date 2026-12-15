@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -44,6 +44,18 @@ const PIE_COLORS = ['#8A122B', '#1E293B', '#059669', '#D97706', '#B91C1C', '#475
 export function DashboardPage() {
   const { profile } = useAuth();
   const isAdmin = profile?.role === 'admin';
+  const [isMobileChart, setIsMobileChart] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = () => setIsMobileChart(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const [preset, setPreset] = useState<RangePreset>('month');
   const [customStart, setCustomStart] = useState(() => new Date().toISOString().slice(0, 10));
@@ -246,12 +258,31 @@ export function DashboardPage() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base font-semibold">Lead Pipeline by Status</CardTitle>
                 </CardHeader>
-                <CardContent className="h-72 pt-2">
+                <CardContent className="h-72 sm:h-80 pt-2">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={metrics.pipeline}>
+                    <BarChart
+                      data={metrics.pipeline}
+                      margin={{ top: 10, right: 12, left: -14, bottom: isMobileChart ? 12 : 6 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                      <XAxis dataKey="status" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                      <XAxis
+                        dataKey="status"
+                        interval={0}
+                        height={isMobileChart ? 68 : 48}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={
+                          isMobileChart
+                            ? { fontSize: 10, fill: '#475569', angle: -35, textAnchor: 'end' } as Record<string, unknown>
+                            : renderPipelineDesktopTick
+                        }
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        tick={{ fontSize: 11, fill: '#64748b' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
                       <Tooltip
                         contentStyle={{
                           borderRadius: '12px',
@@ -271,9 +302,12 @@ export function DashboardPage() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base font-semibold">Monthly Leads & Sales Value (₹)</CardTitle>
                 </CardHeader>
-                <CardContent className="h-72 pt-2">
+                <CardContent className="h-72 sm:h-80 pt-2">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={metrics.monthly}>
+                    <BarChart
+                      data={metrics.monthly}
+                      margin={{ top: 10, right: 6, left: -14, bottom: 4 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                       <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <YAxis yAxisId="left" allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
@@ -476,5 +510,38 @@ function MiniStat({
         {value}
       </p>
     </div>
+  );
+}
+
+function renderPipelineDesktopTick(props: {
+  x?: number | string;
+  y?: number | string;
+  payload?: { value?: string };
+}) {
+  const x = Number(props.x ?? 0);
+  const y = Number(props.y ?? 0);
+  const raw = String(props.payload?.value ?? '');
+  const words = raw.split(' ');
+  const lines =
+    words.length > 1 ? [words[0], words.slice(1).join(' ')] : [raw];
+
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={0}
+        y={0}
+        dy={12}
+        textAnchor="middle"
+        fill="#475569"
+        fontSize={10.5}
+        fontWeight={500}
+      >
+        {lines.map((line, i) => (
+          <tspan key={i} x={0} dy={i === 0 ? 0 : 12}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
   );
 }
