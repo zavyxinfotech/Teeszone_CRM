@@ -103,6 +103,33 @@ export const leadsService = {
     };
   },
 
+  async listLeadsForExport(
+    params: Omit<LeadQueryParams, 'page' | 'pageSize'> = {}
+  ): Promise<LeadWithOwner[]> {
+    const batchSize = 500;
+    const all: LeadWithOwner[] = [];
+    let page = 1;
+
+    while (true) {
+      const { data, count } = await this.listLeads({
+        ...params,
+        page,
+        pageSize: batchSize,
+      });
+      all.push(...data);
+      if (data.length < batchSize || all.length >= count) {
+        break;
+      }
+      page += 1;
+    }
+
+    const deduped = new Map<string, LeadWithOwner>();
+    for (const lead of all) {
+      if (!deduped.has(lead.id)) deduped.set(lead.id, lead);
+    }
+    return Array.from(deduped.values());
+  },
+
   async getLeadById(id: string): Promise<LeadWithOwner> {
     const { data, error } = await supabase
       .from('leads')

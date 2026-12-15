@@ -199,7 +199,7 @@ export function LeadDetailsPage() {
   const isClosed = isClosedStatus(lead.status);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 tz-animate-enter">
       {/* Header & Quick Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">

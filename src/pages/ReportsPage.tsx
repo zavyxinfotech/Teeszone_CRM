@@ -95,7 +95,7 @@ export function ReportsPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 tz-animate-enter">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <BackButton fallbackTo="/dashboard" label="Back" />
@@ -108,7 +108,7 @@ export function ReportsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border bg-white p-0.5 flex-wrap">
+          <div className="inline-flex rounded-xl border border-slate-200/80 bg-white p-1 flex-wrap shadow-xs">
             {(
               [
                 ['today', 'Today'],
@@ -122,8 +122,10 @@ export function ReportsPage() {
                 key={key}
                 type="button"
                 onClick={() => setPreset(key)}
-                className={`rounded px-2.5 py-1.5 text-xs font-medium ${
-                  preset === key ? 'bg-brand-navy text-white' : 'text-slate-600 hover:text-slate-900'
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
+                  preset === key
+                    ? 'bg-[#8A122B] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 }`}
               >
                 {label}

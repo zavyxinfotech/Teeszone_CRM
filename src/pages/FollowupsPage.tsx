@@ -82,7 +82,7 @@ export function FollowupsPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 tz-animate-enter">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <BackButton fallbackTo="/dashboard" label="Back" />
@@ -223,49 +223,50 @@ export function FollowupsPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <Button asChild size="sm" variant="outline">
-                    <a href={buildTelLink(lead.mobile_e164)}>
-                      <Phone className="h-3.5 w-3.5" />
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <a
+                      href={buildTelLink(lead.mobile_e164)}
+                      className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-slate-700 active:opacity-70 min-h-[44px]"
+                    >
+                      <Phone className="h-4 w-4" />
                       Call
                     </a>
-                  </Button>
-                  <Button
-                    asChild
-                    size="sm"
-                    variant="outline"
-                    className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                  >
                     <a
                       href={buildWhatsAppLink(lead.whatsapp_e164 || lead.mobile_e164)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-emerald-700 active:opacity-70 min-h-[44px]"
                     >
-                      <MessageSquare className="h-3.5 w-3.5" />
+                      <MessageSquare className="h-4 w-4" />
                       WhatsApp
                     </a>
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => setSelectedForComplete(lead)}
-                    className="col-span-2"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Complete & Schedule Next
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setSelectedForStatus(lead)}
-                  >
-                    Update Status
-                  </Button>
-                  <Button asChild size="sm" variant="outline">
-                    <Link to={`/leads/${lead.id}`}>
-                      Open Lead
-                      <ExternalLink className="h-3.5 w-3.5" />
+                    <Link
+                      to={`/leads/${lead.id}`}
+                      className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-[#8A122B] active:opacity-70 min-h-[44px]"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      Open
                     </Link>
-                  </Button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => setSelectedForComplete(lead)}
+                      className="col-span-2"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Complete & Schedule Next
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setSelectedForStatus(lead)}
+                      className="col-span-2"
+                    >
+                      Update Status
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}

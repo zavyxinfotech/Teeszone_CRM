@@ -139,8 +139,8 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-8 sm:px-6">
-      <div className="mx-auto w-full max-w-md space-y-6">
+    <div className="min-h-screen flex flex-col justify-center bg-[#F8F9FB] px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-md space-y-6 tz-animate-enter">
         <div className="flex flex-col items-center text-center space-y-2">
           <TeesZoneLogo className="justify-center" variant="stacked" size="lg" />
           <p className="text-xs font-medium uppercase tracking-wider text-slate-500">

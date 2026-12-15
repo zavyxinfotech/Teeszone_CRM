@@ -78,7 +78,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="max-w-3xl space-y-5 tz-animate-enter">
       <div>
         <BackButton fallbackTo="/dashboard" label="Back" />
         <h1 className="text-xl md:text-2xl font-bold text-slate-900 mt-1">CRM Settings</h1>
